@@ -193,6 +193,18 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
   .tools { padding-bottom: 6px; }
   .tool span { display: none; }
 }
+@media (max-height: 520px) and (orientation: landscape) {
+  /* 横向きの低い画面：クリアの結果は右側に出して、完成した盤面を左に残す */
+  .sheet.clear {
+    left: auto; right: 0; top: 0; bottom: 0; margin: 0; width: 44%; max-width: 400px; max-height: none;
+    border-radius: 22px 0 0 22px; border-bottom: 1px solid var(--line); border-right: 0;
+    padding: calc(14px + var(--sat)) calc(18px + var(--sar)) calc(12px + var(--sab)) 18px;
+    box-shadow: -20px 0 60px rgba(0, 0, 0, .5);
+  }
+  .sheet.clear h2.gold { font-size: 24px; }
+  .sheet.clear .stats { margin: 10px 0; }
+  .sheet.clear .actions { margin-top: 12px; }
+}
 @media (prefers-reduced-motion: reduce) {
   .lamp b, .lamp i { animation: none; }
 }

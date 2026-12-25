@@ -21,7 +21,9 @@ self.addEventListener('fetch', e => {
     const cache = await caches.open(VERSION);
     const hit = await cache.match(req, { ignoreSearch: true });
     const key = req.url.split('?')[0]; // ?以降がちがっても同じ控えを使う
-    const fresh = fetch(req, { cache: 'no-cache' }).then(res => {
+    // 元の要求（req）ではなく URL で取りに行く。ページ本体の要求に設定を足して使い回すと、
+    // 受け付けないブラウザがあり、その場合は古い控えを出し続けてしまうため。
+    const fresh = fetch(key, { cache: 'no-cache' }).then(res => {
       if (res && res.ok) cache.put(key, res.clone());
       return res;
     });

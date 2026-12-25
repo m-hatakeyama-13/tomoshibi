@@ -197,7 +197,7 @@
   // ================= ゲームの状態 =================
   const cv = $('#board'), ctx = cv.getContext('2d');
   let G = null;           // いま遊んでいる盤面
-  let Lay = { cell: 40, ox: 0, oy: 0, tCell: 40, tOx: 0, tOy: 0, lift: 0, W: 0, H: 0, dpr: 1 };
+  let Lay = { cell: 40, ox: 0, oy: 0, tCell: 40, tOx: 0, tOy: 0, lift: 0, side: 0, W: 0, H: 0, dpr: 1 };
   let raf = 0, lastTs = 0;
 
   function colorsFor(src, seed) {
@@ -245,7 +245,7 @@
     $('#gTitle').textContent = info.title;
     $('#gSub').textContent = info.sub || '';
     $('#loading').classList.add('hidden');
-    Lay.lift = 0;
+    Lay.lift = 0; Lay.side = 0;
     layout();
     updateHud();
     setupTutorial();
@@ -349,17 +349,29 @@
     Lay.W = W; Lay.H = H; Lay.dpr = dpr;
     if (!G) return;
     const pad = 6;
-    const availH = H - Lay.lift;
-    const cell = Math.max(12, Math.floor(Math.min((W - pad * 2) / G.w, (availH - pad * 2) / G.h, 112)));
+    const availH = H - Lay.lift, availW = W - Lay.side;
+    const cell = Math.max(12, Math.floor(Math.min((availW - pad * 2) / G.w, (availH - pad * 2) / G.h, 112)));
     Lay.tCell = cell;
-    Lay.tOx = Math.round((W - cell * G.w) / 2);
+    Lay.tOx = Math.round((availW - cell * G.w) / 2);
     Lay.tOy = Math.round((availH - cell * G.h) / 2);
     if (smooth !== true) { Lay.cell = Lay.tCell; Lay.ox = Lay.tOx; Lay.oy = Lay.tOy; }
     dirty();
   }
-  function setLift(px) { Lay.lift = Math.max(0, px); layout(true); }
-  window.addEventListener('resize', () => { layout(); });
-  window.addEventListener('orientationchange', () => setTimeout(layout, 250));
+  // クリアの結果シートが出ている間、完成した盤面が隠れないように場所を空ける。
+  // ふつうはシートが下から出るので盤面を上へ寄せる。横向きの低い画面ではシートが右に出るので、左へ寄せる。
+  function fitResult(smooth) {
+    const s = $('#sheet');
+    if (s.classList.contains('hidden') || !s.classList.contains('clear')) return;
+    const wr = $('#boardWrap').getBoundingClientRect();
+    if (window.matchMedia('(max-height: 520px) and (orientation: landscape)').matches) {
+      Lay.lift = 0; Lay.side = Math.max(0, wr.right - (window.innerWidth - s.offsetWidth) + 8);
+    } else {
+      Lay.side = 0; Lay.lift = Math.max(0, wr.bottom - (window.innerHeight - s.offsetHeight) + 8);
+    }
+    layout(smooth);
+  }
+  window.addEventListener('resize', () => { layout(); fitResult(); });
+  window.addEventListener('orientationchange', () => setTimeout(() => { layout(); fitResult(); }, 250));
 
   // ================= 描画 =================
   function dirty() { if (!raf) raf = requestAnimationFrame(draw); }
@@ -934,14 +946,13 @@
     }
     html += '</div>';
     const s = openSheet(html, 'clear');
-    const wr = $('#boardWrap').getBoundingClientRect();
-    setLift(wr.bottom - (window.innerHeight - s.offsetHeight) + 8);
+    fitResult(true);
     s.onclick = e => {
       const b = e.target.closest('[data-act]'); if (!b) return;
       const act = b.dataset.act; sfx.ui();
       if (act === 'next') { if (info.mode === 'journey') startJourney(); else startFree(true); }
       else if (act === 'journey') startJourney();
-      else if (act === 'home') { closeSheet(); Lay.lift = 0; show('home'); }
+      else if (act === 'home') { closeSheet(); Lay.lift = 0; Lay.side = 0; show('home'); }
       else if (act === 'share') shareDaily(time, hints);
     };
   }
@@ -1041,7 +1052,7 @@
     });
     b.addEventListener('click', () => { if (performance.now() - last > 700) run(); });   // キーボードなど
   };
-  tapNow('#btnBack', () => { closeSheet(); Lay.lift = 0; startToken++; show('home'); });
+  tapNow('#btnBack', () => { closeSheet(); Lay.lift = 0; Lay.side = 0; startToken++; show('home'); });
   tapNow('#btnUndo', () => {
     if (!G || G.won || !G.undo.length) return;
     G.arms = G.undo.pop(); rebuildOcc(); G.hintStage = 0; G.hintFx = null; updateHud(); saveCurrent(); dirty();
