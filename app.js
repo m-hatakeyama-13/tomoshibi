@@ -313,9 +313,14 @@
     const l = lit();
     $('#gRemain').textContent = G.empties - l;
     $('#gProg').style.width = (100 * l / Math.max(1, G.empties)) + '%';
-    $('#btnUndo').disabled = !G.undo.length || G.won;
-    $('#btnReset').disabled = l === 0 || G.won;
-    $('#btnHint').disabled = G.won;
+    setOff('#btnUndo', !G.undo.length || G.won);
+    setOff('#btnReset', l === 0 || G.won);
+    setOff('#btnHint', G.won);
+  }
+  // 押せないときは見た目だけ薄くして、押されたときに自分で判定する
+  // （下の tapNow は指の動きを直接見るので、disabled 属性には頼らない）。
+  function setOff(sel, off) {
+    const b = $(sel); b.classList.toggle('off', !!off); b.setAttribute('aria-disabled', off ? 'true' : 'false');
   }
   function curKey() { return G.info.mode; }
   function saveCurrent() {
@@ -943,8 +948,9 @@
   function shareDaily(time, hints) {
     const t = today().slice(5).replace('-', '/');
     const text = `トモシビ 今日の一問 ${t}\nタイム ${fmtTime(time)} ・ ${hints ? 'ヒント' + hints + '回' : 'ノーヒント'} ・ ${save.daily.streak}日れんぞく`;
-    if (navigator.share) navigator.share({ text }).catch(() => {});
-    else if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => toast('結果をコピーしました'), () => toast('コピーできませんでした'));
+    const link = document.querySelector('link[rel=canonical]'), url = link ? link.href : '';
+    if (navigator.share) navigator.share(url ? { text, url } : { text }).catch(() => {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(url ? text + '\n' + url : text).then(() => toast('結果をコピーしました'), () => toast('コピーできませんでした'));
   }
 
   // ================= シート：自由に遊ぶ・設定・遊び方 =================
@@ -1013,25 +1019,41 @@
   }
 
   // ================= ボタン =================
-  const tap = (sel, fn) => $(sel).addEventListener('click', () => { audio(); sfx.ui(); fn(); });
+  const tap = (sel, fn) => $(sel).addEventListener('click', e => { if (e.currentTarget.classList.contains('off')) return; audio(); sfx.ui(); fn(); });
   tap('#btnJourney', startJourney);
   tap('#btnDaily', startDaily);
   tap('#btnFree', openFree);
   tap('#btnHow', openHow);
   tap('#btnSet', openSettings);
-  tap('#btnBack', () => { closeSheet(); Lay.lift = 0; startToken++; show('home'); });
-  tap('#btnUndo', () => {
+  // ゲーム中の3つのボタンは、指を離した瞬間に効かせる。
+  // 盤面をすばやく大きくなぞった直後のタップでは、ブラウザが click を出さないことがあるため。
+  const tapNow = (sel, fn) => {
+    const b = $(sel); let downId = null, last = -1e9;
+    const run = () => { if (b.classList.contains('off')) return; audio(); sfx.ui(); fn(); };
+    b.addEventListener('pointerdown', e => { downId = e.pointerId; });
+    b.addEventListener('pointercancel', () => { downId = null; });
+    b.addEventListener('pointerup', e => {
+      if (e.pointerId !== downId) return;
+      downId = null;
+      const r = b.getBoundingClientRect();   // 指をボタンの外へずらして離したら、取り消し
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+      last = performance.now(); run();
+    });
+    b.addEventListener('click', () => { if (performance.now() - last > 700) run(); });   // キーボードなど
+  };
+  tapNow('#btnBack', () => { closeSheet(); Lay.lift = 0; startToken++; show('home'); });
+  tapNow('#btnUndo', () => {
     if (!G || G.won || !G.undo.length) return;
     G.arms = G.undo.pop(); rebuildOcc(); G.hintStage = 0; G.hintFx = null; updateHud(); saveCurrent(); dirty();
   });
-  tap('#btnReset', () => {
+  tapNow('#btnReset', () => {
     if (!G || G.won || lit() === 0) return;
     const before = snapshot();
     G.arms = G.puz.src.map(() => [0, 0, 0, 0]); rebuildOcc(); G.hintStage = 0; G.hintFx = null;
     pushUndo(before); updateHud(); dirty();
     toast('やり直しました（「もどす」で元にもどせます）');
   });
-  tap('#btnHint', doHint);
+  tapNow('#btnHint', doHint);
   tap('#a2hsClose', () => { save.seen.a2hs = 1; persist(); $('#a2hs').classList.add('hidden'); });
 
   // ================= 起動 =================
@@ -1041,5 +1063,5 @@
     window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
   }
   // 確かめ用（画面からは使わない）
-  window.__tomo = { get G() { return G; }, save: () => save, maxLen, checkStuck, setArm: (i, d, l) => { const b = snapshot(); setArm(i, d, l); pushUndo(b); checkWin(); }, solve() { const b = snapshot(); G.puz.sol.forEach((a, i) => a.forEach((l, d) => setArm(i, d, l, true))); pushUndo(b); checkWin(); } };
+  window.__tomo = { get G() { return G; }, get lay() { return Lay; }, save: () => save, maxLen, checkStuck, setArm: (i, d, l) => { const b = snapshot(); setArm(i, d, l); pushUndo(b); checkWin(); }, solve() { const b = snapshot(); G.puz.sol.forEach((a, i) => a.forEach((l, d) => setArm(i, d, l, true))); pushUndo(b); checkWin(); } };
 })();

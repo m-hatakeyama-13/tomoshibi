@@ -24,7 +24,7 @@ iPhone / iPad では Safari で開き、共有ボタン →「ホーム画面に
 | `engine.js` | 盤面の自動生成、解答器、難しさの判定 |
 | `worker.js` | 盤面づくりを画面の裏で行う |
 | `sw.js` / `manifest.webmanifest` / `icons/` / `splash/` | PWA（オフライン・ホーム画面のアイコン・起動画面） |
-| `tools/` | アイコンの書き出し、生成器の測定 |
+| `tools/` | アイコンと起動画面の書き出し、生成器の測定、画面を通したテスト |
 | `docs/research.md` | このゲームに決めるまでの調査と設計の根拠 |
 
 外部のライブラリは使っていません。ビルドも不要です。
@@ -43,3 +43,14 @@ python -m http.server 8765
 node tools/test-engine.js   # 大きさ・難しさ別の測定
 node tools/bulk-test.js    # 旅・自由・日替わりの大量テスト
 ```
+
+## 画面を通して確かめる
+
+Edge か Chrome を画面なしで動かし、指のタッチを模擬して最初の面から解かせます（手元のサーバーを動かしておく）。
+
+```
+node tools/touch-test.js "<ブラウザの exe>" "<一時フォルダ>" http://127.0.0.1:8765/ 12 440 956 3
+node tools/pwa-check.js  "<ブラウザの exe>" "<一時フォルダ>" https://m-hatakeyama-13.github.io/tomoshibi/
+```
+
+`touch-test.js` の後ろの数字は、解く面の数・画面の幅・高さ・画素の倍率です。`pwa-check.js` は、オフライン用の控えができているかと、通信を切っても遊べるかを確かめます。
