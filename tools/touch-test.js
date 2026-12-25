@@ -13,7 +13,11 @@ setTimeout(async () => {
 const DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];
 
 const child = spawn(exe, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`,
-  '--no-first-run', '--no-default-browser-check', `--window-size=${W},${H}`, 'about:blank'], { stdio: 'ignore' });
+  '--no-first-run', '--no-default-browser-check',
+  // 画面が消えている・隠れているときでも描画を止めない
+  '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-features=CalculateNativeWinOcclusion',
+  // 窓の大きさ：大きい画面（iPad 横など）は合わせないと描画が進まない。小さい画面は逆に、合わせると止まることがある（NOWIN=1 で外す）
+  ...(process.env.NOWIN ? [] : [`--window-size=${W},${H}`]), 'about:blank'], { stdio: 'ignore' });
 
 (async () => {
   let ver;
