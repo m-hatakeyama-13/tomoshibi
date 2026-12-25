@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>トモシビ</title>
+<meta name="claude:search" content="トモシビは、数字の灯から上下左右に光をのばして盤面をすべて照らす論理パズルゲームです。指でなぞって光をのばし、ステージは自動生成でいくらでも遊べます。濃紺の背景に色とりどりの光のすじが並ぶ見た目で、旅・今日の一問・自由に遊ぶの3つのモードがあります。ペンシルパズル、ロジックパズル、ひとりで遊ぶ頭の体操。">
+<meta name="description" content="数字の灯から光をのばして、盤面をすべて照らす論理パズル。ステージは自動生成で、いくらでも遊べます。">
+<meta name="theme-color" content="#0a0e27">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/iphone-440x956-portrait.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)" href="splash/iphone-440x956-landscape.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 834px) and (device-height: 1210px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="splash/ipad-834x1210-portrait.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 834px) and (device-height: 1210px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" href="splash/ipad-834x1210-landscape.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 1032px) and (device-height: 1376px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="splash/ipad-1032x1376-portrait.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 1032px) and (device-height: 1376px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" href="splash/ipad-1032x1376-landscape.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="トモシビ">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <section id="home" class="screen">
+    <div class="home-inner">
+      <div class="logo">
+        <div class="lamp" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
+        <h1>トモシビ</h1>
+        <p>光をのばして、すべてを照らす</p>
+      </div>
+
+      <div class="rank" id="rank"></div>
+
+      <div class="menu">
+        <button id="btnJourney" class="btn primary">
+          <span class="t" id="journeyTitle">はじめる</span>
+          <span class="s" id="journeySub">レベル 1</span>
+        </button>
+        <button id="btnDaily" class="btn">
+          <span class="t">今日の一問</span>
+          <span class="s" id="dailySub"></span>
+        </button>
+        <button id="btnFree" class="btn">
+          <span class="t">自由に遊ぶ</span>
+          <span class="s">大きさと難しさを選ぶ</span>
+        </button>
+      </div>
+
+      <div id="a2hs" class="a2hs hidden">
+        <span>共有ボタン →「ホーム画面に追加」で、アプリとして全画面で遊べます。</span>
+        <button id="a2hsClose" aria-label="とじる">×</button>
+      </div>
+
+      <div class="home-foot">
+        <button id="btnHow" class="link">遊び方</button>
+        <button id="btnSet" class="link">設定</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="game" class="screen hidden">
+    <header class="bar">
+      <button id="btnBack" class="icon" aria-label="ホームへ">
+        <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="title">
+        <div id="gTitle">レベル 1</div>
+        <div id="gSub" class="sub"></div>
+      </div>
+      <div class="remain"><span id="gRemain">0</span><small>のこり</small></div>
+    </header>
+    <div class="progress"><i id="gProg"></i></div>
+    <div id="tip" class="tip hidden"></div>
+    <div id="boardWrap"><canvas id="board"></canvas><div id="loading" class="loading hidden">盤面を作っています…</div></div>
+    <footer class="tools">
+      <button id="btnUndo" class="tool">
+        <svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 010 12" transform="translate(0,-3)" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>もどす</span>
+      </button>
+      <button id="btnReset" class="tool">
+        <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 11-2.4-5.7M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>やり直す</span>
+      </button>
+      <button id="btnHint" class="tool">
+        <svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.6 10.8c.6.5 1 1.2 1.1 2.2h5c.1-1 .5-1.7 1.1-2.2A6 6 0 0012 3z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>ヒント</span>
+      </button>
+    </footer>
+  </section>
+
+  <div id="scrim" class="scrim hidden"></div>
+  <div id="sheet" class="sheet hidden" role="dialog" aria-modal="true"></div>
+  <div id="toast" class="toast hidden"></div>
+  <label id="haptL" class="hapt" aria-hidden="true"><input type="checkbox" switch tabindex="-1" aria-hidden="true"></label>
+</div>
+
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

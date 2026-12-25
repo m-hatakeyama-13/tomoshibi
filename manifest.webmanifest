@@ -1,0 +1,18 @@
+{
+  "name": "トモシビ — 光をのばすパズル",
+  "short_name": "トモシビ",
+  "description": "数字の灯から光をのばして、盤面をすべて照らす論理パズル。ステージは自動生成で、いくらでも遊べます。",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#070a1f",
+  "theme_color": "#0a0e27",
+  "categories": ["games", "puzzle"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
